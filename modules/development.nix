@@ -1,7 +1,12 @@
 { inputs, ... }:
 {
   perSystem =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      system,
+      ...
+    }:
     let
       maintenanceLib = inputs.phenix-flake-ci.lib;
       repositoryRoot = ''
@@ -249,10 +254,16 @@
       maintenancePackage = maintenanceLib.mkMaintenancePackage {
         inherit pkgs maintenance;
       };
+      maintenanceOutputs = maintenanceLib.mkMaintenanceOutputs {
+        inherit maintenance;
+        systems = [ system ];
+        pkgsFor = _: pkgs;
+        outputName = "phenix-maintenance";
+      };
     in
     {
-      packages.phenix-maintenance = maintenancePackage.package;
-      apps.phenix-maintenance = maintenancePackage.app;
+      packages = maintenanceOutputs.packages.${system};
+      apps = maintenanceOutputs.apps.${system};
 
       devShells.default = pkgs.mkShell {
         name = "phenix-stitch-dev";
