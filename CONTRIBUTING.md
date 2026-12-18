@@ -10,3 +10,6 @@ Link relevant issues, explain what changed and report checks and gaps.
 Keep feedback on the same PR. See [integration and releases](https://github.com/matthis-k/phenix/blob/dev/CONTRIBUTING.md#work-in-parallel).
 
 See [local guidance](AGENTS.md) for ownership and affected repositories.
+
+For Rust changes, consult the [code quality guide](https://github.com/matthis-k/phenix/blob/dev/docs/code-quality.md).
+The `code-quality` artifact highlights review candidates without changing required checks.
