@@ -20,4 +20,4 @@ jobs:
     timeout-minutes: 5
     continue-on-error: true
     steps:
-      - uses: matthis-k/phenix-flake-ci/quality@e2a216f0453475ecd56060c287d174ee424c8c45
+      - uses: matthis-k/phenix-flake-ci/quality@64288c3dc1830011f7c1e3747baac000258fdc90
