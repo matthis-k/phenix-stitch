@@ -442,7 +442,7 @@ impl RepositoryMatcher {
     }
 }
 
-fn glob_matches(pattern: &str, value: &str) -> bool {
+pub(crate) fn glob_matches(pattern: &str, value: &str) -> bool {
     let pattern = pattern.as_bytes();
     let value = value.as_bytes();
     let mut previous = vec![false; value.len() + 1];
@@ -522,6 +522,19 @@ mod tests {
             })
         ));
         assert!(!matcher.matches("phenix-stitch", None));
+    }
+
+    #[test]
+    fn discovery_combines_both_wildcards_without_an_owner() {
+        let matcher = RepositoryMatcher::new(&WorkspaceDiscoveryPolicy {
+            repository_pattern: "phenix-?i*".into(),
+            ..WorkspaceDiscoveryPolicy::default()
+        })
+        .unwrap();
+        assert!(matcher.matches("phenix-ai", None));
+        assert!(matcher.matches("phenix-ai.nvim", None));
+        assert!(!matcher.matches("phenix-i", None));
+        assert!(!matcher.matches("other-ai", None));
     }
 
     #[test]

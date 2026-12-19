@@ -3,7 +3,9 @@ use std::path::{Path, PathBuf};
 
 use crate::graph::parse_flake_lock;
 use crate::model::RepoConfig;
-use crate::workspace::{git_remote_url, parse_remote_identity, WorkspaceDiscoveryPolicy};
+use crate::workspace::{
+    git_remote_url, glob_matches, parse_remote_identity, WorkspaceDiscoveryPolicy,
+};
 
 pub const WORKSPACE_POLICY_FILE: &str = ".stitch-workspace.json";
 
@@ -137,34 +139,6 @@ fn path_to_config(root: &Path, path: &Path) -> String {
         .to_string()
 }
 
-fn glob_matches(pattern: &str, value: &str) -> bool {
-    let pattern = pattern.as_bytes();
-    let value = value.as_bytes();
-    let mut previous = vec![false; value.len() + 1];
-    previous[0] = true;
-
-    for token in pattern {
-        let mut current = vec![false; value.len() + 1];
-        match token {
-            b'*' => {
-                current[0] = previous[0];
-                for index in 1..=value.len() {
-                    current[index] = previous[index] || current[index - 1];
-                }
-            }
-            b'?' => current[1..].copy_from_slice(&previous[..value.len()]),
-            literal => {
-                for index in 1..=value.len() {
-                    current[index] = previous[index - 1] && *literal == value[index - 1];
-                }
-            }
-        }
-        previous = current;
-    }
-
-    previous[value.len()]
-}
-
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -249,8 +223,16 @@ mod tests {
     }
 
     #[test]
-    fn glob_supports_workspace_patterns() {
-        assert!(glob_matches("phenix-*", "phenix-stitch"));
-        assert!(!glob_matches("phenix-*", "nixpkgs"));
+    fn inventory_combines_the_owner_with_both_wildcards() {
+        let policy = WorkspaceDiscoveryPolicy {
+            owner: Some("matthis-k".into()),
+            repository_pattern: "phenix-?i*".into(),
+            ..WorkspaceDiscoveryPolicy::default()
+        };
+        assert!(policy_matches(&policy, "MATTHIS-K", "phenix-ai"));
+        assert!(policy_matches(&policy, "matthis-k", "phenix-ai.nvim"));
+        assert!(!policy_matches(&policy, "other", "phenix-ai"));
+        assert!(!policy_matches(&policy, "matthis-k", "phenix-i"));
+        assert!(!policy_matches(&policy, "matthis-k", "other-ai"));
     }
 }
